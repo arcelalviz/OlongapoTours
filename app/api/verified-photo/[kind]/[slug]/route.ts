@@ -11,13 +11,16 @@ const allowedHosts = new Set([
 
 export const runtime = 'nodejs';
 
-export async function GET(_request: Request, {params}: {params: Promise<{kind: string; slug: string}>}) {
+export async function GET(request: Request, {params}: {params: Promise<{kind: string; slug: string}>}) {
   const {kind, slug} = await params;
   if ((kind !== 'place' && kind !== 'event') || !/^[a-z0-9-]{1,100}$/.test(slug)) {
     return new Response('Not found', {status: 404});
   }
   const image = (index as Record<string,{url:string;source:string;credit?:string}>)[`${kind}/${slug}`];
   if (!image) return new Response('No verified photo', {status: 404});
+  if (image.url === `/photos/olongapo/${slug}.webp` && image.source === `contributed:${slug}` && kind === 'place') {
+    return Response.redirect(new URL(image.url, request.url), 307);
+  }
 
   try {
     let target = new URL(image.url);

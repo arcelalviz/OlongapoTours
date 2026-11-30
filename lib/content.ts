@@ -32,7 +32,18 @@ async function catalogRows<T extends Destination|Event>(table:'destinations'|'to
         ? (a as Destination).sort_order-(b as Destination).sort_order
         : ['January','February','March','April','May','June','July','August','September','October','November','December'].indexOf((a as Event).month_label)-['January','February','March','April','May','June','July','August','September','October','November','December'].indexOf((b as Event).month_label));
     }
-  } catch { /* Service role not configured; do not override existing visibility. */ }
+  } catch { /* Service role not configured; public content remains usable. */ }
+  // The five locations requested in this release should also appear in the
+  // returned catalog on older Supabase deployments that lack migration 006.
+  // Keep this fallback narrowly scoped rather than reintroducing any other
+  // location deliberately unpublished by an administrator.
+  if (table === 'destinations' && data?.length) {
+    const newSlugs = new Set(['olongapo-civic-center','dove-monument-kalapati',
+      'tatlong-krus-sta-rita','driftwood-beach-resort','mampueng-falls']);
+    const known = new Set(data.map(row => row.slug));
+    const missing = bundledDestinations.filter(row => newSlugs.has(row.slug) && !known.has(row.slug));
+    return [...data as T[], ...missing as T[]].sort((a,b)=>(a as Destination).sort_order - (b as Destination).sort_order);
+  }
   return data?.length ? data as T[] : bundled;
 }
 
