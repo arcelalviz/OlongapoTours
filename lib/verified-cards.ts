@@ -1,5 +1,6 @@
 import photoIndex from '@/data/verified-photo-index.json';
 import type {Destination, Event} from '@/lib/types';
+import {isOlongapoCityDestination, isOlongapoCityEvent} from '@/lib/city-scope';
 
 // This module is safe to import from both Server and Client Components.
 // Only entries present in the previously curated authentic-photo index
@@ -14,10 +15,10 @@ function isApproved(kind:'place'|'event', slug:string, imageUrl:string|null, sou
 }
 
 export function hasVerifiedPlacePhoto(place:Destination):boolean {
-  return isApproved('place',place.slug,place.image_url,place.image_source_url);
+  return isOlongapoCityDestination(place) && isApproved('place',place.slug,place.image_url,place.image_source_url);
 }
 export function hasVerifiedEventPhoto(event:Event):boolean {
-  return isApproved('event',event.slug,event.image_url,event.image_source_url);
+  return isOlongapoCityEvent(event) && isApproved('event',event.slug,event.image_url,event.image_source_url);
 }
 export function displayablePlaces(places:Destination[]):Destination[] {
   return places.filter(hasVerifiedPlacePhoto);
